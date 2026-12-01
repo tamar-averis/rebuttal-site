@@ -307,6 +307,13 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     background: rgba(8, 19, 15, 0.62);
   }
 
+  /* The base rule's display:flex is an ID selector, so it outranks the
+   * browser's own dialog:not([open]) { display: none }. Without this, a
+   * closed dialog stays rendered and fully clickable on top of the page. */
+  dialog#email-signup-modal:not([open]) {
+    display: none;
+  }
+
   @keyframes es-fade-in {
     from {
       opacity: 0;
