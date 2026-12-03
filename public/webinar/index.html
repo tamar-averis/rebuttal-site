@@ -376,7 +376,7 @@
         <div class="reg-card">
           <div id="reg-form-wrap">
             <h2>Register free</h2>
-            <p class="reg-sub">We&rsquo;ll send you to Zoom to finish registering and get your join link.</p>
+            <p class="reg-sub">We&rsquo;ll register you for the webinar and send your Zoom join link by email.</p>
 
             <form id="reg-form" novalidate>
               <input type="text" name="_honey" id="reg-honey" class="reg-honey" autocomplete="off" tabindex="-1" aria-hidden="true" />
@@ -545,7 +545,7 @@
 (function () {
   'use strict';
 
-  var ZOOM_REGISTER_URL = 'https://us06web.zoom.us/webinar/register/WN_Fg1J7J89QCmNhE2dB10sNA';
+  var ZAPIER_ZOOM_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/29507378/32V3FQRn80ThTHhO/';
 
   // ---- Registration form: posts straight to the HubSpot Forms submission
   // API (same portal/form the old iframe embed used) instead of the
@@ -624,16 +624,19 @@
 
       // Honeypot: real visitors never fill a hidden field. Pretend success.
       if (honey.value.trim() !== '') {
-        redirectToZoom();
+        goToRegistrationPage();
         return;
       }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending…';
 
+      var firstName = document.getElementById('reg-firstname').value.trim();
+      var lastName = document.getElementById('reg-lastname').value.trim();
+
       var fields = [
-        { objectTypeId: '0-1', name: 'firstname', value: document.getElementById('reg-firstname').value.trim() },
-        { objectTypeId: '0-1', name: 'lastname', value: document.getElementById('reg-lastname').value.trim() },
+        { objectTypeId: '0-1', name: 'firstname', value: firstName },
+        { objectTypeId: '0-1', name: 'lastname', value: lastName },
         { objectTypeId: '0-1', name: 'email', value: email },
       ];
       var firm = document.getElementById('reg-firm').value.trim();
@@ -667,8 +670,9 @@
         .then(function () {
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({ event: 'webinar_registration_submitted' });
-          redirectToZoom();
+          return registerInZoom(firstName, lastName, email);
         })
+        .then(goToRegistrationPage)
         .catch(function (err) {
           try {
             console.error('Webinar registration failed:', err);
@@ -681,14 +685,30 @@
     });
   })();
 
-  // Hands off to Zoom's own registration page so the visitor gets their
-  // real confirmation email and personal join link from Zoom. Zoom's
-  // registration page doesn't support pre-filling via URL params, so they
-  // do retype name/email there.
-  function redirectToZoom() {
+  // Registers the visitor directly in the Zoom webinar via a Zapier webhook,
+  // so Zoom emails them its own confirmation and join link a few seconds
+  // after they land on our thank-you page. The webhook always returns 200
+  // immediately (it just queues the Zoom call), so a network failure here
+  // is the only thing worth catching — Zoom-side failures don't surface to
+  // the visitor and shouldn't block them from seeing the confirmation.
+  // Content-Type must stay text/plain: a JSON content-type triggers a CORS
+  // preflight that this endpoint rejects.
+  function registerInZoom(firstName, lastName, email) {
+    return fetch(ZAPIER_ZOOM_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ first_name: firstName, last_name: lastName, email: email }),
+    }).catch(function (err) {
+      try {
+        console.error('Zoom registration webhook failed:', err);
+      } catch (e) {}
+    });
+  }
+
+  function goToRegistrationPage() {
     var btn = document.getElementById('reg-submit');
-    if (btn) btn.textContent = 'Redirecting to Zoom…';
-    window.location.href = ZOOM_REGISTER_URL;
+    if (btn) btn.textContent = 'Redirecting…';
+    window.location.href = '/registration/';
   }
 })();
 </script>

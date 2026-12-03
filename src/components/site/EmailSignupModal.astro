@@ -1,14 +1,14 @@
 ---
-/* Site-wide email signup popup, per the "Email signup popup" design
- * handoff (high fidelity: colors, type, spacing, copy and interactions are
- * final). Appears 800ms after arrival; never again after a successful
- * submission, and snoozed 30 days after any dismissal.
+/* Site-wide webinar signup popup. Appears 800ms after arrival; never again
+ * after a successful submission, and snoozed 30 days after any dismissal.
  *
  * Posts directly to the HubSpot Forms submission API (same pattern as the
  * Schapira Health Law site's consult modal) rather than the cross-origin
- * hsforms.net iframe embed used on the contact page: the iframe cannot be
- * restyled or given custom validation/submitting/success states, which this
- * design calls for pixel-exactly.
+ * hsforms.net iframe embed used on the contact page, for full styling and
+ * inline validation. On success it also fires the first/last name + email
+ * at the same Zapier webhook the webinar page uses to create a real Zoom
+ * webinar registrant, then sends the visitor to /registration/ — Zoom's own
+ * confirmation email follows a few seconds later.
  *
  * Native <dialog> supplies the focus trap, Escape, backdrop and
  * return-focus-on-close for free. The close control is a plain
@@ -34,6 +34,19 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     <form id="email-signup-form" novalidate>
       <input type="text" name="_honey" id="email-signup-honey" class="es-honey" autocomplete="off" tabindex="-1" aria-hidden="true" />
 
+      <div class="es-row">
+        <div class="es-field">
+          <label for="email-signup-firstname">First name<span class="es-required"> *</span></label>
+          <input type="text" id="email-signup-firstname" name="firstname" autocomplete="given-name" aria-describedby="email-signup-firstname-error" />
+          <p class="es-field-error" id="email-signup-firstname-error" role="alert" hidden></p>
+        </div>
+        <div class="es-field">
+          <label for="email-signup-lastname">Last name<span class="es-required"> *</span></label>
+          <input type="text" id="email-signup-lastname" name="lastname" autocomplete="family-name" aria-describedby="email-signup-lastname-error" />
+          <p class="es-field-error" id="email-signup-lastname-error" role="alert" hidden></p>
+        </div>
+      </div>
+
       <div class="es-field">
         <label for="email-signup-email">Work email<span class="es-required"> *</span></label>
         <input
@@ -54,13 +67,6 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
       <p class="es-privacy">*We use your email only to contact you about Rebuttal. Unsubscribe at any time.</p>
     </form>
   </div>
-
-  <div id="email-signup-view-success" hidden>
-    <img src="/assets/symbol-on-white.svg" alt="Rebuttal" width="48" height="48" class="es-claw es-claw--lg" />
-    <h2 class="es-headline">Thank you.</h2>
-    <p class="es-body" id="email-signup-success-body"></p>
-    <button type="button" class="es-secondary" id="email-signup-done">Close</button>
-  </div>
 </dialog>
 
 <script define:vars={{ HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID }}>
@@ -71,21 +77,23 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     var SNOOZE_DAYS = 30;
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var HS_ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/' + HUBSPOT_PORTAL_ID + '/' + HUBSPOT_EMAIL_SIGNUP_FORM_ID;
+    var ZAPIER_ZOOM_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/29507378/32V3FQRn80ThTHhO/';
 
     var dlg = document.getElementById('email-signup-modal');
     if (!dlg || typeof dlg.showModal !== 'function') return;
 
-    var formView = document.getElementById('email-signup-view-form');
-    var successView = document.getElementById('email-signup-view-success');
-    var successBody = document.getElementById('email-signup-success-body');
     var form = document.getElementById('email-signup-form');
+    var firstNameInput = document.getElementById('email-signup-firstname');
+    var lastNameInput = document.getElementById('email-signup-lastname');
     var emailInput = document.getElementById('email-signup-email');
-    var fieldError = document.getElementById('email-signup-email-error');
+    var firstNameError = document.getElementById('email-signup-firstname-error');
+    var lastNameError = document.getElementById('email-signup-lastname-error');
+    var emailError = document.getElementById('email-signup-email-error');
     var formError = document.getElementById('email-signup-form-error');
     var submitBtn = document.getElementById('email-signup-submit');
     var honey = document.getElementById('email-signup-honey');
 
-    var step = 'form'; // 'form' | 'submitting' | 'success'
+    var step = 'form'; // 'form' | 'submitting'
     var triedSubmit = false;
 
     function track(name) {
@@ -164,44 +172,63 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     });
 
     dlg.addEventListener('close', function () {
-      if (step !== 'success') rememberSnooze();
+      rememberSnooze();
       track('email_popup_dismissed');
       step = 'form';
       triedSubmit = false;
-      formView.hidden = false;
-      successView.hidden = true;
       form.reset();
       clearError();
     });
 
-    function setError(message) {
-      fieldError.textContent = message;
-      fieldError.hidden = !message;
-      emailInput.setAttribute('aria-invalid', message ? 'true' : 'false');
-      emailInput.classList.toggle('is-invalid', !!message);
+    function setFieldError(input, errorEl, message) {
+      errorEl.textContent = message;
+      errorEl.hidden = !message;
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      input.classList.toggle('is-invalid', !!message);
     }
 
     function clearError() {
-      setError('');
+      setFieldError(firstNameInput, firstNameError, '');
+      setFieldError(lastNameInput, lastNameError, '');
+      setFieldError(emailInput, emailError, '');
       formError.hidden = true;
     }
 
     function validate() {
-      var value = emailInput.value.trim();
-      if (!value) {
-        setError('Enter your work email so we can reach you.');
-        return false;
+      var ok = true;
+
+      if (!firstNameInput.value.trim()) {
+        setFieldError(firstNameInput, firstNameError, 'Enter your first name.');
+        ok = false;
+      } else {
+        setFieldError(firstNameInput, firstNameError, '');
       }
-      if (!EMAIL_RE.test(value)) {
-        setError('Enter a full email address, like name@practice.com.');
-        return false;
+
+      if (!lastNameInput.value.trim()) {
+        setFieldError(lastNameInput, lastNameError, 'Enter your last name.');
+        ok = false;
+      } else {
+        setFieldError(lastNameInput, lastNameError, '');
       }
-      setError('');
-      return true;
+
+      var email = emailInput.value.trim();
+      if (!email) {
+        setFieldError(emailInput, emailError, 'Enter your work email so we can reach you.');
+        ok = false;
+      } else if (!EMAIL_RE.test(email)) {
+        setFieldError(emailInput, emailError, 'Enter a full email address, like name@practice.com.');
+        ok = false;
+      } else {
+        setFieldError(emailInput, emailError, '');
+      }
+
+      return ok;
     }
 
-    emailInput.addEventListener('input', function () {
-      if (triedSubmit) validate();
+    [firstNameInput, lastNameInput, emailInput].forEach(function (input) {
+      input.addEventListener('input', function () {
+        if (triedSubmit) validate();
+      });
     });
 
     form.addEventListener('submit', function (e) {
@@ -209,15 +236,17 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
       triedSubmit = true;
       formError.hidden = true;
       if (!validate()) {
-        emailInput.focus();
+        form.querySelector('.is-invalid')?.focus();
         return;
       }
 
+      var firstName = firstNameInput.value.trim();
+      var lastName = lastNameInput.value.trim();
       var email = emailInput.value.trim();
 
       // Honeypot: real visitors never fill a hidden field. Pretend success.
       if (honey.value.trim() !== '') {
-        showSuccess(email);
+        finishSuccess();
         return;
       }
 
@@ -226,7 +255,11 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
       submitBtn.textContent = 'Sending';
 
       var payload = {
-        fields: [{ objectTypeId: '0-1', name: 'email', value: email }],
+        fields: [
+          { objectTypeId: '0-1', name: 'firstname', value: firstName },
+          { objectTypeId: '0-1', name: 'lastname', value: lastName },
+          { objectTypeId: '0-1', name: 'email', value: email },
+        ],
         context: { pageUri: window.location.href, pageName: document.title },
       };
       var utk = hubspotUtk();
@@ -249,7 +282,10 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
             });
         })
         .then(function () {
-          showSuccess(email);
+          return registerInZoom(firstName, lastName, email);
+        })
+        .then(function () {
+          finishSuccess();
         })
         .catch(function (err) {
           try {
@@ -263,21 +299,29 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
         });
     });
 
-    function showSuccess(email) {
-      step = 'success';
+    // Registers the visitor directly in the Zoom webinar via a Zapier
+    // webhook, so Zoom emails them its own confirmation and join link a few
+    // seconds after they land on /registration/. The webhook always returns
+    // 200 immediately (it just queues the Zoom call), so a network failure
+    // here is the only thing worth catching. Content-Type must stay
+    // text/plain: a JSON content-type triggers a CORS preflight this
+    // endpoint rejects.
+    function registerInZoom(firstName, lastName, email) {
+      return fetch(ZAPIER_ZOOM_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ first_name: firstName, last_name: lastName, email: email }),
+      }).catch(function (err) {
+        try {
+          console.error('Zoom registration webhook failed:', err);
+        } catch (e) {}
+      });
+    }
+
+    function finishSuccess() {
       track('email_popup_submitted');
       rememberDone();
-
-      successBody.textContent = '';
-      successBody.append('We will send the webinar details to ');
-      var strong = document.createElement('strong');
-      strong.className = 'es-email-strong';
-      strong.textContent = email;
-      successBody.append(strong);
-      successBody.append(', along with occasional updates on audits, appeals, and recoupment.');
-
-      formView.hidden = true;
-      successView.hidden = false;
+      window.location.href = '/registration/';
     }
   })();
 </script>
@@ -364,7 +408,8 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
   }
   .es-close:focus-visible,
   .es-submit:focus-visible,
-  .es-secondary:focus-visible,
+  #email-signup-firstname:focus-visible,
+  #email-signup-lastname:focus-visible,
   #email-signup-email:focus-visible {
     outline: 2px solid var(--rebuttal-green);
     outline-offset: 2px;
@@ -433,6 +478,17 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     opacity: 0;
   }
 
+  .es-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 420px) {
+    .es-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .es-field {
     display: flex;
     flex-direction: column;
@@ -451,6 +507,8 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     color: var(--cream-500);
   }
 
+  #email-signup-firstname,
+  #email-signup-lastname,
   #email-signup-email {
     height: 48px;
     padding: 0 14px;
@@ -462,10 +520,14 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     border-radius: 4px;
     outline: none;
   }
+  #email-signup-firstname:focus,
+  #email-signup-lastname:focus,
   #email-signup-email:focus {
     border-color: var(--rebuttal-green);
     box-shadow: 0 0 0 3px var(--gold-100);
   }
+  #email-signup-firstname.is-invalid,
+  #email-signup-lastname.is-invalid,
   #email-signup-email.is-invalid {
     border-color: var(--rust);
   }
@@ -509,37 +571,4 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
     color: var(--cream-500);
   }
 
-  #email-signup-view-success {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px 32px 8px 0;
-  }
-
-  .es-claw--lg {
-    margin-bottom: -4px;
-  }
-
-  .es-email-strong {
-    font-weight: 600;
-    color: var(--rebuttal-green);
-  }
-
-  .es-secondary {
-    align-self: flex-start;
-    height: 44px;
-    padding: 0 20px;
-    border: 1.5px solid var(--rebuttal-green);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--rebuttal-green);
-    font-family: var(--font-sans);
-    font-stretch: var(--stretch-semiexpanded);
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .es-secondary:hover {
-    background: var(--gold-100);
-  }
 </style>
