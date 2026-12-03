@@ -4,6 +4,7 @@ import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import ConsentBanner from '../components/site/ConsentBanner.astro';
 import EmailSignupModal from '../components/site/EmailSignupModal.astro';
+import WebinarBanner from '../components/site/WebinarBanner.astro';
 
 interface Props {
   title: string;
@@ -96,6 +97,7 @@ const { title, description, page, noindex = false } = Astro.props;
         style="display:none;visibility:hidden"></iframe></noscript
     >
     <!-- End Google Tag Manager (noscript) -->
+    {page === 'home' && <WebinarBanner />}
     <Header page={page} />
     <main>
       <slot />

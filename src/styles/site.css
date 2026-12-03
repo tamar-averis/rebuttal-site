@@ -1,6 +1,6 @@
 body{background:var(--night)}
 .rb-wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,5vw,72px)}
-.rb-header{position:absolute;top:0;left:0;right:0;z-index:20;color:var(--cream)}
+.rb-header{position:absolute;top:var(--rb-banner-h,0px);left:0;right:0;z-index:20;color:var(--cream)}
 .rb-header .rb-wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:84px}
 .rb-logo{text-decoration:none;display:inline-flex}
 .rb-nav{display:flex;gap:32px}

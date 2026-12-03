@@ -1,0 +1,91 @@
+---
+import Icon from '../core/Icon.astro';
+---
+
+<div class="rb-webinarbar" id="webinar-banner">
+  <a class="rb-webinarbar-link" href="/webinar/">
+    <div class="rb-wrap rb-webinarbar-inner">
+      <span class="rb-webinarbar-text">
+        <Icon name="calendar" size={16} />
+        <span><strong>Live webinar &middot; Dec 16:</strong>&nbsp;Audits Are Math. So Is Your Defense.</span>
+      </span>
+      <span class="rb-webinarbar-cta">Click here to register<Icon name="arrow-right" size={14} /></span>
+    </div>
+  </a>
+</div>
+
+<style>
+  .rb-webinarbar {
+    position: relative;
+    z-index: 30;
+    background: var(--gold);
+  }
+
+  .rb-webinarbar-link {
+    display: block;
+    color: var(--rebuttal-green);
+    text-decoration: none;
+  }
+
+  .rb-webinarbar-link:hover .rb-webinarbar-cta {
+    text-decoration-color: var(--rebuttal-green);
+  }
+
+  .rb-webinarbar-link:focus-visible {
+    outline: 2px solid var(--rebuttal-green);
+    outline-offset: -2px;
+  }
+
+  .rb-webinarbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 10px clamp(20px, 5vw, 72px);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .rb-webinarbar-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rb-webinarbar-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--dur-fast) var(--ease-standard);
+  }
+
+  @media (max-width: 600px) {
+    .rb-webinarbar-inner {
+      padding: 10px 20px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('webinar-banner');
+    if (!bar) return;
+
+    function setOffset() {
+      document.documentElement.style.setProperty('--rb-banner-h', bar.getBoundingClientRect().height + 'px');
+    }
+
+    setOffset();
+    window.addEventListener('resize', setOffset);
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(setOffset).observe(bar);
+    }
+  })();
+</script>
