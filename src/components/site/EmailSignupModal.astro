@@ -18,7 +18,7 @@ import Icon from '../core/Icon.astro';
 import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
 ---
 
-<dialog id="email-signup-modal" aria-label="Get in touch with Rebuttal">
+<dialog id="email-signup-modal" aria-label="Join Rebuttal's live webinar">
   <button type="button" class="es-close" id="email-signup-close" aria-label="Close">
     <Icon name="x" size={20} strokeWidth={1.75} />
   </button>
@@ -26,9 +26,9 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
   <div id="email-signup-view-form">
     <div class="es-header">
       <img src="/assets/symbol-on-white.svg" alt="Rebuttal" width="40" height="40" class="es-claw" />
-      <p class="es-eyebrow">Stay informed</p>
+      <p class="es-eyebrow">Live webinar</p>
       <h2 class="es-headline">Every clawback deserves a rebuttal.</h2>
-      <p class="es-body">Get notified when we publish new guidance on audits, appeals, and recoupment.</p>
+      <p class="es-body">Join us on December 16, 2026, for a live webinar on building a defensible rebuttal to payor overpayment audits. Share your work email and we'll send the details.</p>
     </div>
 
     <form id="email-signup-form" novalidate>
@@ -47,7 +47,7 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
         <p class="es-field-error" id="email-signup-email-error" role="alert" hidden></p>
       </div>
 
-      <button type="submit" class="es-submit" id="email-signup-submit">Get in touch</button>
+      <button type="submit" class="es-submit" id="email-signup-submit">Get the details</button>
 
       <p class="es-form-error" id="email-signup-form-error" role="alert" hidden></p>
 
@@ -257,7 +257,7 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
           } catch (e) {}
           step = 'form';
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Get in touch';
+          submitBtn.textContent = 'Get the details';
           formError.textContent = 'Something went wrong. Try again in a moment.';
           formError.hidden = false;
         });
@@ -269,12 +269,12 @@ import { HUBSPOT_PORTAL_ID, HUBSPOT_EMAIL_SIGNUP_FORM_ID } from '../../config';
       rememberDone();
 
       successBody.textContent = '';
-      successBody.append('We will be in touch at ');
+      successBody.append('We will send the webinar details to ');
       var strong = document.createElement('strong');
       strong.className = 'es-email-strong';
       strong.textContent = email;
       successBody.append(strong);
-      successBody.append('. We will also reach out to set up a review.');
+      successBody.append(', along with occasional updates on audits, appeals, and recoupment.');
 
       formView.hidden = true;
       successView.hidden = false;
