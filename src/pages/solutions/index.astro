@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+import Icon from '../../components/core/Icon.astro';
+
+const SOLUTIONS: [string, string, string][] = [
+  ['Payor audit defense', '/solutions/payor-audit-defense', 'Rebutting overpayment allegations and extrapolated projections, line by line.'],
+  ['Unpaid claims', '/solutions/unpaid-claims', 'Recovering claims a payor underpaid, delayed, or wrongfully denied.'],
+  ['Self-disclosure', '/solutions/self-disclosure', 'Quantifying exposure and filing a voluntary disclosure, under privilege, on your terms.'],
+  ['The Claw', '/solutions/the-claw', 'The provider fusion center: one payor’s playbook, seen across every matter it’s used in.'],
+];
+---
+
+<Base
+  title="Rebuttal, Solutions"
+  description="Four ways we work for providers: payor audit defense, unpaid claims recovery, self-disclosure, and The Claw, our cross-matter payor intelligence."
+  page="solutions"
+>
+  <PageHero eyebrow="Solutions" title="One practice, four ways it shows up." wide>
+    <p class="rb-sub">
+      Every matter starts the same way: the full claims record, analyzed line by line. Where it goes from there
+      depends on what you&rsquo;re facing.
+    </p>
+  </PageHero>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap rb-grid2" style="gap:28px">
+      {
+        SOLUTIONS.map(([title, href, blurb]) => (
+          <a href={href} class="rb-solution-card">
+            <h3 class="rb-h3">{title}</h3>
+            <p>{blurb}</p>
+            <span class="rb-solution-card-link">
+              Learn more <Icon name="arrow-right" size={14} />
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand title="Not sure which one you need?" sub="Send us what you have. We'll tell you what kind of matter it is." />
+</Base>
+
+<style>
+  .rb-solution-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .rb-solution-card:hover {
+    border-color: var(--rebuttal-green);
+  }
+
+  .rb-solution-card p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  .rb-solution-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--gold-deep);
+  }
+</style>

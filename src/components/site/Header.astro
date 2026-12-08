@@ -9,17 +9,72 @@ interface Props {
 
 const { page } = Astro.props;
 
+const SOLUTIONS = [
+  {
+    id: 'solutions-payor-audit-defense',
+    label: 'Payor audit defense',
+    href: '/solutions/payor-audit-defense',
+    blurb: 'Rebutting overpayment allegations and extrapolated projections.',
+  },
+  {
+    id: 'solutions-unpaid-claims',
+    label: 'Unpaid claims',
+    href: '/solutions/unpaid-claims',
+    blurb: 'Recovering claims a payor underpaid, delayed, or wrongfully denied.',
+  },
+  {
+    id: 'solutions-self-disclosure',
+    label: 'Self-disclosure',
+    href: '/solutions/self-disclosure',
+    blurb: "Quantifying exposure and filing a payor's or OIG's voluntary disclosure.",
+  },
+  {
+    id: 'solutions-the-claw',
+    label: 'The Claw',
+    href: '/solutions/the-claw',
+    blurb: 'The provider fusion center: one payor’s playbook, seen across every matter it’s used in.',
+  },
+];
+
 const NAV = [
   { id: 'method', label: 'How it works', href: '/how-it-works' },
   { id: 'about', label: 'About', href: '/about' },
   { id: 'contact', label: 'Contact', href: '/contact' },
 ];
+
+const solutionsActive = typeof page === 'string' && page.startsWith('solutions');
 ---
 
 <header class="rb-header" data-header>
   <div class="rb-wrap">
     <a href="/" class="rb-logo" aria-label="Rebuttal, home"><Logo tone="green" height={66} /></a>
     <nav class="rb-nav" aria-label="Primary">
+      <div class="rb-navdrop" data-nav-dropdown>
+        <button
+          type="button"
+          class="rb-navlink rb-navdrop-trigger"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-current={solutionsActive ? 'page' : undefined}
+          data-nav-dropdown-trigger
+        >
+          Solutions
+          <Icon name="chevron-down" size={14} class="rb-navdrop-chevron" />
+        </button>
+        <div class="rb-navdrop-panel" data-nav-dropdown-panel hidden>
+          {
+            SOLUTIONS.map((s) => (
+              <a href={s.href} class="rb-navdrop-item" aria-current={page === s.id ? 'page' : undefined}>
+                <span class="rb-navdrop-item-label">{s.label}</span>
+                <span class="rb-navdrop-item-blurb">{s.blurb}</span>
+              </a>
+            ))
+          }
+          <a href="/solutions" class="rb-navdrop-item rb-navdrop-item--all" aria-current={page === 'solutions' ? 'page' : undefined}>
+            <span class="rb-navdrop-item-label">All solutions</span>
+          </a>
+        </div>
+      </div>
       {
         NAV.map((n) => (
           <a href={n.href} class="rb-navlink" aria-current={page === n.id ? 'page' : undefined}>
@@ -39,6 +94,13 @@ const NAV = [
     </div>
   </div>
   <nav class="rb-mnav" aria-label="Mobile" data-mobile-nav hidden>
+    <details class="rb-mnav-solutions" open={solutionsActive}>
+      <summary>Solutions</summary>
+      <div class="rb-mnav-solutions-list">
+        {SOLUTIONS.map((s) => <a href={s.href}>{s.label}</a>)}
+        <a href="/solutions">All solutions</a>
+      </div>
+    </details>
     {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
     <div style="margin-top:20px" data-theme="night">
       <Button fullWidth href="/contact">Send us the letter</Button>
@@ -56,9 +118,150 @@ const NAV = [
     toggle.classList.toggle('is-open', willOpen);
     toggle.setAttribute('aria-label', willOpen ? 'Close menu' : 'Open menu');
   });
+
+  document.querySelectorAll<HTMLElement>('[data-nav-dropdown]').forEach((dropdown) => {
+    const trigger = dropdown.querySelector<HTMLButtonElement>('[data-nav-dropdown-trigger]');
+    const panel = dropdown.querySelector<HTMLElement>('[data-nav-dropdown-panel]');
+    if (!trigger || !panel) return;
+
+    const close = () => {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+    const open = () => {
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel.hidden ? open() : close();
+    });
+
+    dropdown.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        close();
+        trigger.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdown.contains(e.target as Node)) close();
+    });
+  });
 </script>
 
 <style>
+  .rb-navdrop {
+    position: relative;
+  }
+
+  .rb-navdrop-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .rb-navdrop-chevron {
+    transition: transform var(--dur-fast) var(--ease-standard);
+  }
+
+  .rb-navdrop-trigger[aria-expanded='true'] .rb-navdrop-chevron {
+    transform: rotate(180deg);
+  }
+
+  .rb-navdrop-panel {
+    position: absolute;
+    top: calc(100% + 18px);
+    left: 0;
+    z-index: 30;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+    background: var(--night);
+    border: 1px solid var(--green-600);
+    border-radius: var(--radius-md);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+  }
+
+  .rb-navdrop-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--cream);
+    text-decoration: none;
+  }
+
+  .rb-navdrop-item:hover,
+  .rb-navdrop-item:focus-visible,
+  .rb-navdrop-item[aria-current='page'] {
+    background: var(--green-600);
+  }
+
+  .rb-navdrop-item-label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .rb-navdrop-item-blurb {
+    font-size: 13px;
+    color: var(--green-200);
+  }
+
+  .rb-navdrop-item--all {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--green-600);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  .rb-navdrop-item--all .rb-navdrop-item-label {
+    color: var(--gold);
+  }
+
+  .rb-mnav-solutions summary {
+    color: var(--cream);
+    font-size: 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--green-600);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .rb-mnav-solutions summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rb-mnav-solutions summary::after {
+    content: '\2304';
+    float: right;
+  }
+
+  .rb-mnav-solutions[open] summary::after {
+    content: '\2303';
+  }
+
+  .rb-mnav-solutions-list {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 6px;
+  }
+
+  .rb-mnav-solutions-list a {
+    color: var(--green-100);
+    text-decoration: none;
+    font-size: 16px;
+    padding: 10px 0 10px 16px;
+  }
+
   .rb-burger {
     display: none;
   }

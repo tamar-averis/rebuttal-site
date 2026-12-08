@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+import Card from '../../components/core/Card.astro';
+
+const STATS: [string, string, boolean?][] = [
+  ['$125M+', 'In claims analyzed across every matter', true],
+  ['675,000+', 'Claim lines analyzed'],
+  ['19', 'Payor organizations on record'],
+];
+
+const PATTERNS: [string, string][] = [
+  ['The same statistician', 'An extrapolation method a contractor has used against other providers, with its assumptions already on record.'],
+  ['The same denial code', 'A modifier or diagnosis code denied on a rationale that did not hold up in a prior matter.'],
+  ['The same auditor', 'A reviewer whose findings have already been narrowed or reversed, elsewhere.'],
+];
+---
+
+<Base
+  title="Rebuttal, The Claw"
+  description="The Claw is Rebuttal's provider fusion center: every finding, every statistical rebuttal, and every outcome from every engagement, cross-referenced by payor, auditor, and matter type."
+  page="solutions-the-claw"
+>
+  <PageHero eyebrow="The provider fusion center" title="The Claw knows what this payor tried last time." wide>
+    <p class="rb-sub">
+      Every engagement adds to the record. The Claw cross-references a payor&rsquo;s methods, auditors, and
+      outcomes across every matter we&rsquo;ve worked, so a new allegation starts with what&rsquo;s already been
+      proven, not from zero.
+    </p>
+  </PageHero>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">The problem</div>
+      <h2 class="rb-h2">Every provider fights the same tactics in isolation.</h2>
+      <p class="rb-body">
+        The same unsupported extrapolation formula. The same denial code, applied past its own rationale. The same
+        contractor&rsquo;s sampling habits. Each provider rediscovers it case by case, because no single provider
+        sees the pattern across the others a payor has already used it on.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec tight" data-theme="night">
+    <div class="rb-wrap rb-stats">
+      {
+        STATS.map(([n, l, gold]) => (
+          <div class="rb-stat">
+            <div class:list={['rb-num', gold && 'gold']}>{n}</div>
+            <p>{l}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="rb-sec white">
+    <div class="rb-wrap">
+      <div class="eyebrow">What it is</div>
+      <h2 class="rb-h2">Every matter we&rsquo;ve worked, structured and cross-referenced.</h2>
+      <p class="rb-body">
+        Every finding, every statistical rebuttal, and every outcome from every engagement is structured and
+        indexed, by payor, by auditor or contractor, and by matter type. When a new allegation comes in, The Claw
+        checks it against what we already know before the analysis even starts.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">What it finds</div>
+      <h2 class="rb-h2">A pattern, not a coincidence.</h2>
+      <div class="rb-grid3" style="margin-top:48px">
+        {
+          PATTERNS.map(([t, d]) => (
+            <div class="rb-rule">
+              <h3 class="rb-h3">{t}</h3>
+              <p class="rb-body" style="margin-top:10px;font-size:17px">{d}</p>
+            </div>
+          ))
+        }
+      </div>
+      <Card variant="green" padding={40} style="margin-top:64px">
+        <h3 class="rb-h3" style="font-size:26px">A payor profile, on request.</h3>
+        <p style="font-size:18px;line-height:1.6;color:#CFC8B8;margin-top:14px;max-width:40em">
+          Before your first production even goes out, ask what we already know about this payor, this contractor,
+          or this auditor. If we&rsquo;ve seen their methods before, you&rsquo;ll know it before you respond.
+        </p>
+      </Card>
+    </div>
+  </section>
+
+  <CtaBand title="Ask what we already know." sub="Tell us who's auditing you. We'll tell you what their record looks like." />
+</Base>

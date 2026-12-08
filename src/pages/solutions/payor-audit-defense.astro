@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+
+const RECEIVE: [string, string][] = [
+  ['Findings packet', 'Every cited line, its determination, and the documentation reference.'],
+  ['Statistical rebuttal', 'Where the sample fails to support the projection, and by how much.'],
+  ['Source manifest', 'A hash-verified index of every file analyzed.'],
+  ['Expert support', 'Declarations and testimony through appeal, if it goes that far.'],
+];
+---
+
+<Base
+  title="Rebuttal, Payor audit defense"
+  description="When a payor alleges overpayment, we analyze the full claims record, not the sample, and build the evidence your attorneys file."
+  page="solutions-payor-audit-defense"
+>
+  <PageHero eyebrow="Solutions &middot; Payor audit defense" title="An allegation is an extrapolation, not a finding." wide>
+    <p class="rb-sub">
+      Payors sample a few dozen claims, find error, and project it across years of billing. We rebuild the record
+      line by line and show where the sample does not carry the conclusion.
+    </p>
+  </PageHero>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">The problem</div>
+      <h2 class="rb-h2">The projection is only as sound as the sample.</h2>
+      <p class="rb-body">
+        An overpayment letter arrives with a demand, a sample, and an extrapolation formula. The number looks final,
+        but it was built from a few dozen claims out of thousands. We go back to the full population, the coding,
+        the documentation, the medical necessity, and test whether the sample actually supports what the payor is
+        demanding.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec grain" data-theme="night">
+    <div class="rb-wrap">
+      <div class="eyebrow">What we do</div>
+      <h2 class="rb-h2">The same method your attorneys can file as evidence.</h2>
+      <p class="rb-body">
+        Intake the allegation letter and the payor&rsquo;s sample. Extract the full claims, remittance, and
+        documentation record for the audit period. Review every line against coding rules and clinical
+        documentation, with every determination sourced. Deliver a cited rebuttal packet, built to be filed, not
+        just read.
+      </p>
+      <a href="/how-it-works" class="rb-method-link">See the full method</a>
+    </div>
+  </section>
+
+  <section class="rb-sec white">
+    <div class="rb-wrap">
+      <div class="eyebrow">What you receive</div>
+      <h2 class="rb-h2">The same artifacts, every time, in the same order.</h2>
+      <div class="rb-grid4" style="margin-top:40px">
+        {
+          RECEIVE.map(([t, d]) => (
+            <div class="rb-receive">
+              <h3 class="rb-h3" style="font-size:20px">{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">One matter</div>
+      <h2 class="rb-h2">A Medicare recoupment, rebuilt claim by claim.</h2>
+      <div class="rb-glance" aria-label="One matter" style="margin-top:40px;max-width:520px">
+        <div class="rb-glance-head"><span>One matter</span><span>Medicare recoupment</span></div>
+        <div class="rb-glance-row">
+          <span>Demanded</span>
+          <span class="v">About $4M</span>
+        </div>
+        <div class="rb-glance-row lit">
+          <span>After the first audit and appeal</span>
+          <span class="v">About $1M</span>
+        </div>
+      </div>
+      <p class="small" style="margin-top:16px">Not every matter moves that far. This is one outcome, not a projection of yours.</p>
+    </div>
+  </section>
+
+  <CtaBand title="Send us the allegation letter." sub="With patient details removed. We will tell you what the data says." />
+</Base>
+
+<style>
+  .rb-method-link {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--gold);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

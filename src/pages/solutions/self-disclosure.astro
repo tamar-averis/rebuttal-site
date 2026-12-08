@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+import Card from '../../components/core/Card.astro';
+
+const RECEIVE: [string, string][] = [
+  ['Quantified exposure', 'The overpayment amount, calculated the same way a payor or OIG would test it.'],
+  ['Lookback period analysis', 'Where the exposure window starts, and what it does and does not cover.'],
+  ['Source manifest', 'A hash-verified index of every claim and document reviewed.'],
+  ['Submission-ready packet', 'The findings in the form your counsel files with the payor or OIG.'],
+];
+---
+
+<Base
+  title="Rebuttal, Self-disclosure"
+  description="A self-identified overpayment carries its own clock and its own standard of proof. We quantify the exposure the same way we'd defend against it, so what your counsel files is already defensible."
+  page="solutions-self-disclosure"
+>
+  <PageHero eyebrow="Solutions &middot; Self-disclosure" title="If you found the error first, the record should say so." wide>
+    <p class="rb-sub">
+      A self-identified overpayment carries its own clock and its own standard of proof. We quantify the exposure
+      the same way we would defend against it, so what your counsel files is already defensible.
+    </p>
+  </PageHero>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">The problem</div>
+      <h2 class="rb-h2">Getting the number wrong is its own liability.</h2>
+      <p class="rb-body">
+        A compliance program that identifies credible evidence of an overpayment is required to investigate and
+        disclose it within a defined window. Get the lookback period wrong, or understate the exposure, and a
+        manageable self-disclosure can turn into a worse outcome than if the payor had found it first.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec grain" data-theme="night">
+    <div class="rb-wrap">
+      <div class="eyebrow">What we do</div>
+      <h2 class="rb-h2">The same method, run before anyone asks.</h2>
+      <p class="rb-body">
+        Under privilege, we define the lookback period, quantify the exposure claim by claim against the same
+        documentation standard a payor would apply, and build the submission your counsel files with the payor or
+        the OIG. Nothing here is softened because you found it first; that is what makes the disclosure credible.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec white">
+    <div class="rb-wrap">
+      <div class="eyebrow">What you receive</div>
+      <h2 class="rb-h2">A number your counsel can stand behind.</h2>
+      <div class="rb-grid4" style="margin-top:40px">
+        {
+          RECEIVE.map(([t, d]) => (
+            <div class="rb-receive">
+              <h3 class="rb-h3" style="font-size:20px">{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))
+        }
+      </div>
+      <Card variant="green" padding={40} style="margin-top:64px">
+        <h3 class="rb-h3" style="font-size:26px">The strongest disclosure is one a payor couldn&rsquo;t have built a stronger case from.</h3>
+        <p style="font-size:18px;line-height:1.6;color:#CFC8B8;margin-top:14px;max-width:40em">
+          Disclosing first changes the posture of the conversation. It does not change the standard of proof. We
+          hold the exposure number to the same line-level standard either way, so there is nothing left for a
+          reviewer to find that you did not already account for.
+        </p>
+      </Card>
+    </div>
+  </section>
+
+  <CtaBand title="Tell us what you found." sub="Under privilege, before you file. We'll tell you what the exposure actually is." />
+</Base>

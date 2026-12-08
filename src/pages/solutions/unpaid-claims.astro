@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import CtaBand from '../../components/site/CtaBand.astro';
+
+const RECEIVE: [string, string][] = [
+  ['Underpayment ledger', 'Every claim paid below the fee schedule or contract rate, cited to the remittance.'],
+  ['Denial-pattern analysis', 'Where the same denial code or rationale was applied across unrelated claims.'],
+  ['Source manifest', 'A hash-verified index of every remittance and claim file analyzed.'],
+  ['Litigation support', 'Declarations and testimony through trial, if the payor will not resolve it.'],
+];
+---
+
+<Base
+  title="Rebuttal, Unpaid claims"
+  description="Underpayment, slow-walked claims, and wrongful denials rarely get challenged, because proving them claim by claim is expensive. We built the engine to make that math work in your favor."
+  page="solutions-unpaid-claims"
+>
+  <PageHero eyebrow="Solutions &middot; Unpaid claims" title="When the payor owes you, build the record that proves it." wide>
+    <p class="rb-sub">
+      Underpayment, slow-walked claims, and wrongful denials rarely get challenged, because proving them claim by
+      claim costs more than most practices can justify. We run the same full-population method in reverse.
+    </p>
+  </PageHero>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">The problem</div>
+      <h2 class="rb-h2">Payors bank on the cost of proving it.</h2>
+      <p class="rb-body">
+        A claim paid below the contract rate, a denial with no documented basis, a resubmission closed on a
+        technicality: individually, none of it is worth a fight. Across a full claims history, it adds up to money a
+        practice has already written off as uncollectible, not because the payor was right, but because disputing
+        it claim by claim was never worth the hours.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec grain" data-theme="night">
+    <div class="rb-wrap">
+      <div class="eyebrow">What we do</div>
+      <h2 class="rb-h2">The full population, not the claims worth fighting one at a time.</h2>
+      <p class="rb-body">
+        We extract the complete claims and remittance history, identify every claim paid below the contracted rate,
+        every medically necessary claim denied without a documented basis, and every claim closed on a technicality,
+        and quantify what is owed, line by line, the same standard of proof we would use to defend against a payor
+        allegation.
+      </p>
+    </div>
+  </section>
+
+  <section class="rb-sec white">
+    <div class="rb-wrap">
+      <div class="eyebrow">What you receive</div>
+      <h2 class="rb-h2">The case your attorneys can take to appeal, or to trial.</h2>
+      <div class="rb-grid4" style="margin-top:40px">
+        {
+          RECEIVE.map(([t, d]) => (
+            <div class="rb-receive">
+              <h3 class="rb-h3" style="font-size:20px">{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">One matter</div>
+      <h2 class="rb-h2">A decade-long dispute with a commercial payor.</h2>
+      <div class="rb-glance" aria-label="One matter" style="margin-top:40px;max-width:560px">
+        <div class="rb-glance-head"><span>One matter</span><span>Commercial payor, underpayment</span></div>
+        <div class="rb-glance-row">
+          <span>Before the full-population analysis</span>
+          <span class="v">Treated as uncollectible</span>
+        </div>
+        <div class="rb-glance-row lit">
+          <span>After the claim-by-claim record, through trial</span>
+          <span class="v">The provider won</span>
+        </div>
+      </div>
+      <p class="small" style="margin-top:16px">
+        A clinical lab&rsquo;s case against a Blue Cross plan. Not every matter runs this long, or needs to.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand title="Owed is not the same as paid." sub="Send us the denials or the remittance history. We'll tell you what the data supports." />
+</Base>
