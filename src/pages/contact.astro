@@ -32,7 +32,6 @@ import { INBOX, PHONE, CALENDAR_URL, HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, HUBSPOT
       </div>
 
       <div class="rb-form">
-        <div class="rb-h3" style="font-size:22px">Send us the letter</div>
         <script is:inline>
           (function () {
             function getStoredGclid() {
@@ -105,6 +104,7 @@ import { INBOX, PHONE, CALENDAR_URL, HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, HUBSPOT
           data-portal-id={HUBSPOT_PORTAL_ID}
         >
         </div>
+        <p class="rb-form-value"><Icon name="check" size={16} color="var(--gold-deep)" />No cost for the first read. We&rsquo;ll tell you what we&rsquo;d need to test the payor&rsquo;s numbers.</p>
         <div class="rb-phi"><Icon name="lock" size={18} style="margin-top:2px" /><span>Do not send protected health information through this form. We will provide a secure channel at intake.</span></div>
         <p style="font-size:14px;color:var(--cream-500);text-align:center">
           If the form does not load, email us at <a href={`mailto:${INBOX}`} style="color:var(--gold-tagline)">{INBOX}</a>.
@@ -117,5 +117,15 @@ import { INBOX, PHONE, CALENDAR_URL, HUBSPOT_PORTAL_ID, HUBSPOT_FORM_ID, HUBSPOT
 <style>
   .hs-form-frame {
     min-height: 420px;
+  }
+
+  .rb-form-value {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--rebuttal-green);
   }
 </style>
