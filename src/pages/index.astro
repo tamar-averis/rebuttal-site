@@ -132,6 +132,16 @@ const AUDIENCE: [string, string][] = [
     </div>
   </section>
 
+  <section class="rb-sec cream">
+    <div class="rb-wrap">
+      <div class="eyebrow">What clients say</div>
+      <div class="rb-testimonial-slot">
+        <Icon name="quote" size={28} color="var(--gold-deep)" />
+        <p>A client testimonial will go here.</p>
+      </div>
+    </div>
+  </section>
+
   <CtaBand title="Every clawback deserves a rebuttal." sub="Send us the allegation letter, with patient details removed. We will tell you what the data says." />
 </Base>
 
@@ -169,5 +179,22 @@ const AUDIENCE: [string, string][] = [
     .rb-audience {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  .rb-testimonial-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 56px 24px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .rb-testimonial-slot p {
+    font-size: 17px;
+    color: var(--fg-muted);
   }
 </style>
