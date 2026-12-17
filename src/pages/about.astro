@@ -29,6 +29,7 @@ const TEAM: [string, string, string, string][] = [
 
 const ADVISORS: [string, string, string, string][] = [
   ['/assets/karen-schapira.jpg', 'Healthcare Attorney', 'Karen Schapira', 'Florida healthcare attorney focused on payor disputes, representing providers through audits and appeals. Serves on Rebuttal’s advisory board.'],
+  ['', 'Advisor, HIX & Executive Management', 'Gerald Massey', 'Brings experience across health insurance exchanges and executive leadership to Rebuttal’s advisory board.'],
 ];
 ---
 
@@ -88,7 +89,7 @@ const ADVISORS: [string, string, string, string][] = [
         {
           ADVISORS.map(([photo, role, name, bio]) => (
             <div class="rb-person">
-              <div class="rb-person-photo"><img src={photo} alt="" /></div>
+              <div class="rb-person-photo">{photo && <img src={photo} alt="" />}</div>
               <div class="role">{role}</div>
               <h3 class="rb-h3">{name}</h3>
               <p>{bio}</p>
